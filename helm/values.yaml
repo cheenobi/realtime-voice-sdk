@@ -1,0 +1,146 @@
+# Default/Dev values for realtime
+replicaCount: 1
+
+image:
+  repository: ghcr.io/usehyper/realtime
+  pullPolicy: Always
+  tag: "latest"
+
+imagePullSecrets:
+  - name: ghcr-secret
+nameOverride: ''
+fullnameOverride: ''
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: 'realtime'
+
+podAnnotations:
+  prometheus.io/scrape: 'true'
+  prometheus.io/port: '3002'
+  prometheus.io/path: '/metrics'
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+
+service:
+  type: ClusterIP
+  port: 3002
+  targetPort: 3002
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: 'nginx'
+  annotations: {}
+  hosts:
+    - host: hyper.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  requests:
+    memory: '256Mi'
+    cpu: '100m'
+  limits:
+    memory: '1Gi'
+    cpu: '500m'
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+networkPolicy:
+  enabled: false
+
+env:
+  NODE_ENV: development
+  PORT: '3002'
+  LOG_LEVEL: debug
+  OUTREACH_AGENT_URL: 'http://agent-outreach.hyper.svc.cluster.local:3100'
+  PERSONAPLEX_WS_URL: 'ws://personaplex-voice.hyper.svc.cluster.local:8998'
+  PLATFORM_DB_HOST: 'platform-postgres-rw.hyper.svc.cluster.local'
+  PLATFORM_DB_PORT: '5432'
+  PLATFORM_DB_NAME: 'hyprcorp'
+  PLATFORM_DB_USER: 'app'
+  PLATFORM_DB_PASSWORD: ""
+
+secrets:
+  postgres:
+    host: postgres
+    port: 5432
+    database: hyper
+    username: hyper
+    password: ""
+  redis:
+    host: redis
+    port: 6379
+  qdrant:
+    host: qdrant
+    port: 6333
+  openai:
+    apiKey: ""
+  xai:
+    apiKey: ""
+  deepgram:
+    apiKey: ""
+  elevenlabs:
+    apiKey: ""
+
+externalSecrets:
+  enabled: false
+
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  scrapeTimeout: 10s
+  labels:
+    release: kube-prometheus-stack
+
+costAllocation:
+  team: core
+  product: hyperos
+  environment: development
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+startupProbe: {}

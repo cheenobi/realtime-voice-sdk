@@ -1,0 +1,14 @@
+apiVersion: v2
+name: realtime
+description: Realtime Service - Voice AI Runtime
+type: application
+version: 3.0.0
+appVersion: "3.0.0"
+keywords:
+  - ai
+  - autonomous
+  - cognitive-architecture
+  - neocortex
+maintainers:
+  - name: Hyper, Inc
+    email: engineering@usehyper.ai

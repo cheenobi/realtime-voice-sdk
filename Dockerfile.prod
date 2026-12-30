@@ -1,0 +1,53 @@
+# ============================================
+# realtime Production Dockerfile
+# Multi-stage build for Voice AI runtime
+# ============================================
+
+# Stage 1: Dependencies
+FROM oven/bun:1.1.38-alpine AS deps
+WORKDIR /app
+
+COPY package.json bun.lock* ./
+RUN bun install --frozen-lockfile --production --ignore-scripts
+
+# Stage 2: Builder
+FROM oven/bun:1.1.38-alpine AS builder
+WORKDIR /app
+
+COPY package.json bun.lock* ./
+RUN bun install --frozen-lockfile --ignore-scripts
+
+# Copy source and assets
+COPY services/realtime/src ./src
+COPY services/realtime/assets ./assets
+
+# Stage 3: Runner
+FROM oven/bun:1.1.38-alpine AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=3002
+
+# Install runtime dependencies for audio processing
+RUN apk add --no-cache \
+    ffmpeg \
+    opus-dev
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S realtime -u 1001 -G nodejs
+
+# Copy dependencies and app
+COPY --from=deps --chown=realtime:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=realtime:nodejs /app/src ./src
+COPY --from=builder --chown=realtime:nodejs /app/assets ./assets
+COPY --from=builder --chown=realtime:nodejs /app/package.json ./package.json
+
+USER realtime
+
+EXPOSE 3002
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD bun run healthcheck || exit 1
+
+CMD ["bun", "run", "src/index.ts"]

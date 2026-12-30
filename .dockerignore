@@ -1,0 +1,69 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# CI/CD
+.github
+.husky
+
+# Documentation
+*.md
+docs/
+README.md
+
+# Build artifacts
+dist/
+build/
+.turbo/
+.tilt-cache/
+
+# Dependencies (will be installed in container)
+node_modules/
+bun.lockb
+
+# Tests
+*.test.ts
+*.test.js
+*.spec.ts
+*.spec.js
+__tests__/
+coverage/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Archives
+.archive/
+backups/
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# K8s
+infra/k8s/
+infra/helm/
+
+# Scripts
+scripts/
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
